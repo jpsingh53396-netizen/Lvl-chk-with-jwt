@@ -6,9 +6,10 @@ from telethon import TelegramClient
 
 app = Flask(__name__)
 
-API_ID = int(os.environ["30067273"])
-API_HASH = os.environ["a2c55002d846a526eb0be02a150088b6"]
-API_KEY = os.environ["dev"]
+API_ID = int(os.environ["TG_API_ID"])
+API_HASH = os.environ["TG_API_HASH"]
+PHONE = os.environ["TG_PHONE"]
+API_KEY = os.environ["API_KEY"]
 
 BOT_USERNAME = "@FFPlayerInfoBot"
 SESSION_NAME = "telegram_session"
