@@ -8,7 +8,6 @@ app = Flask(__name__)
 
 API_ID = int(os.environ["TG_API_ID"])
 API_HASH = os.environ["TG_API_HASH"]
-API_KEY = os.environ["API_KEY"]
 
 BOT_USERNAME = "@FFPlayerInfoBot"
 
@@ -51,12 +50,6 @@ def home():
 
 @app.route("/uid", methods=["GET"])
 def uid_lookup():
-
-    if request.headers.get("X-API-Key") != API_KEY:
-        return jsonify({
-            "success": False,
-            "error": "Unauthorized"
-        }), 401
 
     uid = request.args.get("uid", "").strip()
     lookup_token = request.args.get("token", "").strip()
