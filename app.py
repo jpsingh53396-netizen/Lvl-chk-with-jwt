@@ -71,13 +71,13 @@ def uid_lookup():
             "data": result
         })
 
-    except Exception:
-        app.logger.exception("Lookup failed")
+    except Exception as e:
+    app.logger.exception("Lookup failed")
 
-        return jsonify({
-            "success": False,
-            "error": "Lookup failed"
-        }), 500
+    return jsonify({
+        "success": False,
+        "error": str(e)
+    }), 500
 
 
 if __name__ == "__main__":
