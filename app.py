@@ -8,7 +8,6 @@ app = Flask(__name__)
 
 API_ID = int(os.environ["TG_API_ID"])
 API_HASH = os.environ["TG_API_HASH"]
-PHONE = os.environ["TG_PHONE"]
 API_KEY = os.environ["API_KEY"]
 
 BOT_USERNAME = "@FFPlayerInfoBot"
