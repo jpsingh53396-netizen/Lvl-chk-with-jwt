@@ -1,0 +1,5 @@
+
+Flask
+Telethon
+gunicorn
+python-dotenv
