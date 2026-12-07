@@ -11,10 +11,9 @@ API_HASH = os.environ["TG_API_HASH"]
 API_KEY = os.environ["API_KEY"]
 
 BOT_USERNAME = "@FFPlayerInfoBot"
-SESSION_NAME = "telegram_session"
 
 client = TelegramClient(
-    SESSION_NAME,
+    "telegram_session",
     API_ID,
     API_HASH
 )
@@ -23,13 +22,23 @@ loop = asyncio.new_event_loop()
 asyncio.set_event_loop(loop)
 
 
-async def telegram_connect():
+async def get_bot_data(uid, lookup_token):
     await client.connect()
 
     if not await client.is_user_authorized():
-        raise RuntimeError(
-            "Telegram login required. Complete OTP login first."
-        )
+        raise RuntimeError("Telegram session is not authorized")
+
+    command = f"/token {uid} {lookup_token}"
+
+    async with client.conversation(
+        BOT_USERNAME,
+        timeout=60
+    ) as conv:
+
+        await conv.send_message(command)
+        response = await conv.get_response()
+
+        return response.text
 
 
 @app.route("/", methods=["GET"])
@@ -40,8 +49,8 @@ def home():
     })
 
 
-@app.route("/get-data", methods=["POST"])
-def get_data():
+@app.route("/uid", methods=["GET"])
+def uid_lookup():
 
     if request.headers.get("X-API-Key") != API_KEY:
         return jsonify({
@@ -49,21 +58,33 @@ def get_data():
             "error": "Unauthorized"
         }), 401
 
-    data = request.get_json(silent=True) or {}
+    uid = request.args.get("uid", "").strip()
+    lookup_token = request.args.get("token", "").strip()
 
-    uid = str(data.get("uid", "")).strip()
-
-    if not uid:
+    if not uid or not lookup_token:
         return jsonify({
             "success": False,
-            "error": "UID required"
+            "error": "UID and token required"
         }), 400
 
-    return jsonify({
-        "success": True,
-        "uid": uid,
-        "message": "API is ready. Authorized bot integration can be configured."
-    })
+    try:
+        result = loop.run_until_complete(
+            get_bot_data(uid, lookup_token)
+        )
+
+        return jsonify({
+            "success": True,
+            "uid": uid,
+            "data": result
+        })
+
+    except Exception:
+        app.logger.exception("Lookup failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Lookup failed"
+        }), 500
 
 
 if __name__ == "__main__":
